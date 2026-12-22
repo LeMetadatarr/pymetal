@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.0a2](https://github.com/LeMetadatarr/pymetal/tree/1.2.0a2) (2026-12-22)
+
+[Full Changelog](https://github.com/LeMetadatarr/pymetal/compare/1.2.0a1...1.2.0a2)
+
+**Merged pull requests:**
+
+- ci: run the release-label workflow on pull\_request [\#16](https://github.com/LeMetadatarr/pymetal/pull/16) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.2.0a1](https://github.com/LeMetadatarr/pymetal/tree/1.2.0a1) (2026-08-04)
 
 [Full Changelog](https://github.com/LeMetadatarr/pymetal/compare/1.1.0a5...1.2.0a1)

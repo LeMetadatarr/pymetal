@@ -19,8 +19,8 @@ dependencies = [
 
 [project.optional-dependencies]
 antibot = ["unblock_requests"]
-test = ["pytest", "pytest-cov", "unblock_requests", "harvestkit>=0.1.1a1"]
-harvest = ["harvestkit>=0.1.0a1", "unblock_requests"]
+test = ["pytest", "pytest-cov", "unblock_requests", "harvestkit>=0.4.1a1"]
+harvest = ["harvestkit>=0.4.1a1", "unblock_requests"]
 
 [project.scripts]
 pymetal-harvest = "pymetal.harvest:main"

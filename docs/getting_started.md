@@ -6,7 +6,7 @@
 pip install -e .
 ```
 
-Python 3.10+. Dependencies: `curl_cffi`, `lxml`, `pydantic>=2`, `random-user-agent`.
+Python 3.11+. Dependencies: `curl_cffi`, `lxml`, `pydantic>=2`, `random-user-agent`.
 
 ## The facade
 

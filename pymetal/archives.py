@@ -11,7 +11,7 @@ from pymetal.endpoints import lyrics as _lyrics
 from pymetal.endpoints import releases as _releases
 from pymetal.endpoints import search as _search
 from pymetal.endpoints._common import ma_id_from_url
-from pymetal.http import Client, default_client
+from pymetal.http import Client, UnexpectedPageError, default_client
 from pymetal.locators import GENRES, URL_BAND_RANDOM
 from pymetal.models import (
     AlbumSearchHit,
@@ -76,8 +76,8 @@ class MetalArchives:
         (e.g. "Melodic Death Metal", "Power/Melodic Death Metal") are *not*
         valid inputs here; pass the coarse bucket instead ("death", "power").
 
-        Re-rolls also trigger when the parser returns an empty `Band`
-        (typical when MA rate-limits and serves a stripped error page).
+        Re-rolls also trigger on an error page (typical when MA
+        rate-limits); the last error is raised if no attempt gets a band.
         Sleeps `sleep_between` seconds between attempts so we don't
         hammer MA.
         """
@@ -94,16 +94,15 @@ class MetalArchives:
             )
 
         last_band: Optional[Band] = None
+        error: Optional[Exception] = None
         for attempt in range(max_attempts):
-            resp = self.client.get(URL_BAND_RANDOM, use_cache=False)
-            bid = ma_id_from_url(resp.url)
-            if bid is None:
-                if sleep_between:
-                    time.sleep(sleep_between)
-                continue
-            band = _bands.get_band(bid, client=self.client)
-            if not band.name:
-                # MA likely rate-limited us — back off and retry.
+            try:
+                resp = self.client.get(URL_BAND_RANDOM, use_cache=False)
+                bid = ma_id_from_url(resp.url)
+                band = None if bid is None else _bands.get_band(bid, client=self.client)
+            except (OSError, UnexpectedPageError) as exc:  # an error page
+                error, band = exc, None
+            if band is None:
                 if sleep_between:
                     time.sleep(sleep_between)
                 continue
@@ -117,6 +116,8 @@ class MetalArchives:
                 time.sleep(sleep_between)
         if last_band is not None:
             return last_band
+        if error is not None:
+            raise error
         raise RuntimeError(
             f"could not get a random band after {max_attempts} attempts "
             "(metal-archives may be rate-limiting)"

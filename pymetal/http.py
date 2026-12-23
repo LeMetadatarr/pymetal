@@ -20,6 +20,11 @@ from pymetal.util import get_random_user_agent
 _CacheKey = Tuple[str, str, Tuple[Tuple[str, str], ...]]
 
 
+class UnexpectedPageError(RuntimeError):
+    """A reply with a good status that is not the asked page: a block or error
+    page, or a page with a new layout."""
+
+
 class Client:
     """Thin wrapper around curl_cffi with optional response-body cache."""
 
@@ -86,9 +91,10 @@ class Client:
             params=params,
             headers={"User-Agent": get_random_user_agent()},
         )
+        r.raise_for_status()
         content, text = r.content, r.text
         final_url = getattr(r, "url", url) or url
-        if use_cache and r.status_code == 200:
+        if use_cache:
             self._cache_put(key, content, text)
         return Response(content, text, url=final_url, from_cache=False)
 
@@ -104,7 +110,7 @@ class Client:
             # Surface this with the URL and the first bytes so callers can
             # tell what actually came back.
             preview = resp.text[:120].replace("\n", " ")
-            raise RuntimeError(
+            raise UnexpectedPageError(
                 f"expected JSON from {resp.url!r} but got non-JSON response "
                 f"(MA may be rate-limiting). First bytes: {preview!r}"
             ) from e

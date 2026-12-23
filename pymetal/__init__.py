@@ -1,5 +1,5 @@
 from pymetal.archives import MetalArchives
-from pymetal.http import Client
+from pymetal.http import Client, UnexpectedPageError
 from pymetal.version import __version__
 from pymetal.models import (
     AlbumSearchHit,
@@ -29,6 +29,7 @@ from pymetal.models import (
 __all__ = [
     "MetalArchives",
     "Client",
+    "UnexpectedPageError",
     "AlbumSearchHit",
     "Artist",
     "Audit",

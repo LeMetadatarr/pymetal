@@ -9,7 +9,9 @@ from pymetal.endpoints._common import (
     extract_audit,
     first,
     ma_id_from_url,
+    parse_fragment,
     parse_html,
+    require,
     split_csv,
 )
 from pymetal.http import Client, default_client
@@ -36,7 +38,7 @@ def get_band(band_id: int, client: Optional[Client] = None) -> Band:
     resp = c.get(URL_BAND.format(band_id=band_id))
     tree = parse_html(resp.content)
 
-    name = first(tree.xpath(XPATHS.name)) or ""
+    name = require(first(tree.xpath(XPATHS.name)), "band name", resp.url)
     url = first(tree.xpath(XPATHS.url))
     stats = collect_stats(tree, XPATHS.stats_dl)
 
@@ -92,6 +94,7 @@ def get_lineup(band_id: int, client: Optional[Client] = None) -> List[LineupMemb
     c = client or default_client
     resp = c.get(URL_BAND.format(band_id=band_id))
     tree = parse_html(resp.content)
+    require(first(tree.xpath(XPATHS.name)), "band name", resp.url)
 
     rows: List[LineupMember] = []
     for section_id, status_value in LINEUP_SECTION_STATUS.items():
@@ -124,7 +127,7 @@ def get_band_recommendations(
     """Bands MA shows on the 'Similar artists' tab, sorted by match score."""
     c = client or default_client
     resp = c.get(URL_BAND_RECOMMENDATIONS.format(band_id=band_id))
-    tree = parse_html(resp.content)
+    tree = parse_fragment(resp)
 
     out: List[BandRecommendation] = []
     for tr in tree.xpath("//tr"):
@@ -163,7 +166,7 @@ def get_links(
     """
     c = client or default_client
     resp = c.get(URL_LINKS.format(entity_type=entity_type, entity_id=entity_id))
-    tree = parse_html(resp.content)
+    tree = parse_fragment(resp)
 
     out: List[ExternalLink] = []
     section = "Other"

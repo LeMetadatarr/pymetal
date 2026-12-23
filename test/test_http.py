@@ -3,6 +3,9 @@ from __future__ import annotations
 
 import time
 
+import pytest
+import requests
+
 from pymetal.http import Client, Response
 
 
@@ -12,6 +15,10 @@ class _StubResp:
         self.text = content.decode("utf-8", errors="replace")
         self.url = url
         self.status_code = status_code
+
+    def raise_for_status(self):
+        if self.status_code >= 400:
+            raise requests.HTTPError(f"HTTP {self.status_code}")
 
 
 class _RecordingSession:
@@ -71,8 +78,9 @@ def test_cache_skips_non_200():
         [_StubResp(b"err", url="x", status_code=500), _StubResp(b"err2", url="x", status_code=500)]
     )
     c = _client_with_session(session)
-    c.get("a")
-    c.get("a")
+    for _ in range(2):
+        with pytest.raises(requests.HTTPError):
+            c.get("a")
     assert len(session.calls) == 2  # 500s aren't cached
 
 

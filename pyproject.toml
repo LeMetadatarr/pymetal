@@ -9,7 +9,7 @@ description = "metal-archives.com Python client with a relational data model"
 readme = "readme.md"
 license = { text = "Apache-2.0" }
 authors = [{ name = "jarbasAi", email = "jarbasai@mailfence.com" }]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
     "curl_cffi",
     "lxml",

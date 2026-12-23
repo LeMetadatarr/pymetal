@@ -19,6 +19,9 @@ from typing import Any, Dict, List, Optional
 
 from harvestkit.engine import PaginatedJSONSource, register, run_cli
 
+from pymetal.endpoints._common import aa_rows
+from pymetal.http import UnexpectedPageError
+
 BASE = "https://www.metal-archives.com"
 PAGE_SIZE = 500
 
@@ -91,11 +94,12 @@ class MetalArchivesSource(PaginatedJSONSource):
             "sSortDir_0": "asc",
         }
         data = self.get_json(self.base, params)
-        total = data.get("iTotalRecords", 0)
-        raw_rows = data.get("aaData") or []
-
-        if not raw_rows:
-            return [], None
+        raw_rows = aa_rows(data, self.base)
+        total = data.get("iTotalRecords")
+        if total is None or (not raw_rows and offset < int(total)):
+            raise UnexpectedPageError(
+                f"no rows at offset {offset} of {total} from {self.base!r}")
+        total = int(total)
 
         rows = []
         for r in raw_rows:

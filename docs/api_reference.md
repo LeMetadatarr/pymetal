@@ -76,7 +76,7 @@ identity. It survives across releases.
 | `artist_name` | `str` | |
 | `role` | `str` | as MA renders it (e.g. `"Bass, Vocals (1986-1996, 2007-present)"`) |
 | `status` | `LineupStatus` | `current` / `past` / `last_known` / `live` / `guest_session` |
-| `date_from` / `date_to` | `str` | outer span; `None` end == "present" |
+| `date_from` / `date_to` | `str` | first start and last end of all periods; `None` is "present" or unknown |
 
 A single artist can have several rows for the same band (multiple stints).
 Do not derive `current` from `date_to is None`. MA distinguishes
@@ -84,7 +84,8 @@ Do not derive `current` from `date_to is None`. MA distinguishes
 
 #### `ReleaseLineup`
 
-`release_id`, `band_id` (Optional, `None` for staff), `artist_id`,
+`release_id`, `band_id` (Optional, `None` for staff; on a split, the band
+of the member), `artist_id`,
 `artist_name`, `role`, `section: CreditSection` (`band` / `guest` /
 `staff`), `credit_note`.
 
@@ -94,7 +95,9 @@ Do not derive `current` from `date_to is None`. MA distinguishes
 `title_override`, `length`, `is_bonus`, `is_instrumental`.
 
 This is the join row. It makes a song reusable across releases and
-attributable per band on splits.
+attributable per band on splits. `band_id` is the band of a release with one
+band. On a split it is the band that the title names. It is `0` when neither
+holds.
 
 ### Search-result models
 
@@ -297,7 +300,8 @@ anything else — including the compound genre strings MA shows on band
 pages ('Melodic Death Metal', 'Power/Melodic Death Metal') — rather than
 silently returning an unfiltered random band.
 
-It rolls again after an error page or an empty band page. When no attempt gets
+It rolls again after an error page or an empty band page. When no band of the
+genre came in `max_attempts`, it gives the last band and logs a warning. When no attempt gets
 a band, it raises the last error. A bot challenge raises at once.
 
 ---

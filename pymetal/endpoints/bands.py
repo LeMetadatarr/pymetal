@@ -189,17 +189,22 @@ def get_links(
     return out
 
 
-def _parse_role_dates(role: str) -> Tuple[Optional[str], Optional[str]]:
-    """metal-archives roles look like 'Vocals (1991-1995, 2008-present)'.
+_PERIOD = r"(?:\d{4}|\?)(?:\s*[-–]\s*(?:\d{4}|present|\?))?"
 
-    We return only the outer span — first start, first end — and leave
-    finer parsing to callers who actually need each stint as a row.
+
+def _parse_role_dates(role: str) -> Tuple[Optional[str], Optional[str]]:
+    """The first start and the last end of the periods in a role, such as
+    'Vocals (1991-1995, 2008-present)'. ``None`` is "present" or unknown.
     """
-    m = re.search(r"\((\d{4})(?:[-–](\d{4}|present))?", role)
-    if not m:
+    starts: List[str] = []
+    ends: List[str] = []
+    for group in re.findall(rf"\(((?:\s*{_PERIOD}\s*,?)+)\)", role):
+        for period in re.findall(_PERIOD, group):
+            start, *end = re.split(r"\s*[-–]\s*", period)
+            starts.append(start)
+            ends.append(end[0] if end else start)
+    if not starts:
         return None, None
-    start = m.group(1)
-    end = m.group(2)
-    if end == "present":
-        end = None
-    return start, end
+    date_from = None if "?" in starts else min(starts)
+    date_to = None if "present" in ends or "?" in ends else max(ends)
+    return date_from, date_to

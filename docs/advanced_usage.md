@@ -116,7 +116,8 @@ ma.search_bands(country="PT", status=[1, 2])
 
 Multi-valued filters (`country`, `status`, `release_type`,
 `release_format`) accept a single string or a list. They are sent as
-repeated `key[]=...` query params.
+repeated `key[]=...` query params. An unknown name is left out, with a
+warning. A filter that holds only unknown names does not filter.
 
 ## Full-text lyrics search
 

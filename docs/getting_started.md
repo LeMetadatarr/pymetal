@@ -93,6 +93,7 @@ for c in ma.get_release_lineup(451600):
 ### 5. Re-issues and other versions
 
 ```python
+# The title comes from the address of a version, the type from the release.
 for v in ma.get_other_versions(451600):
     print(v.release_date, v.format, v.catalog_no, v.label_name)
 ```

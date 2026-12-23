@@ -312,7 +312,8 @@ def test_get_release_lineup_heartwork(fake_client):
 
 def test_get_other_versions_heartwork(fake_client):
     c = fake_client(
-        {"release/ajax-versions": "release_versions_heartwork.html"}
+        {"release/ajax-versions": "release_versions_heartwork.html",
+         "albums/_/_/451600": "release_heartwork.html"}
     )
     versions = get_other_versions(451600, client=c)
     assert len(versions) > 5  # Heartwork has many re-issues

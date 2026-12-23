@@ -11,15 +11,15 @@ see: api_reference.md
 
 | Field | Limit |
 | :--- | :--- |
-| `TrackAppearance.band_id` | Set only for the tracks of a `Split` release, from the "BAND - Song" title. In all other cases it is 0: use `release.band_ids` |
+| `TrackAppearance.band_id` | The band of a release with one band. On a `Split`, the band that the "BAND - Song" title names. Else 0: use `release.band_ids` |
 | `TrackAppearance.song_id` | The number of the track on the page. When that is not a number, `release_id * 1000 + track_no` |
 | `disc_no`, `is_bonus` | Always 1 and `False` |
-| `ReleaseLineup.band_id` | Always `None` |
-| `get_other_versions()` | `type` is always `Full-length`, and `title` holds the release date, not the title |
+| `ReleaseLineup.band_id` | The band of a release with one band, or of the group on a split. `None` for staff, and when the page does not tell which band |
+| `get_other_versions()` | `type` is the type of the release that you asked for, which takes one more request. `title` comes from the address of a version, so punctuation that the address drops is lost |
 
 ## Lineup dates
 
-`get_lineup()` gives one row for each table row of the band page. `date_from` and `date_to` come from the first period in the role only: for `Bass (1986-1996, 2007-present)` they are 1986 and 1996. `date_to` is `None` for `present` and also for a single year. Read `role` for all periods.
+`get_lineup()` gives one row for each table row of the band page. `date_from` and `date_to` are the first start and the last end of all periods in the role: for `Bass (1986-1996, 2007-present)` they are 1986 and `None`. `None` is `present` or unknown (`?`), and also a role without a period. A single year is its own end.
 
 ## Cache
 

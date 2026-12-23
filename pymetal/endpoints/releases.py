@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import re
 from typing import List, Optional, Tuple
+from urllib.parse import unquote
 
 from pymetal.endpoints._common import (
     collect_stats,
@@ -160,6 +161,7 @@ def get_release(
             if bid:
                 split_bands[a.text_content().strip().lower()] = bid
 
+    only_band = band_ids[0] if len(band_ids) == 1 else 0
     songs: List[Song] = []
     appearances: List[TrackAppearance] = []
 
@@ -208,7 +210,7 @@ def get_release(
             TrackAppearance(
                 release_id=release_id,
                 song_id=song_id_for_join,
-                band_id=band_id_for_track or 0,
+                band_id=band_id_for_track or only_band,
                 track_no=track_no,
                 length=length,
                 title_override=title_override,
@@ -268,14 +270,30 @@ def get_release_lineup(
     seen: set = set()
     rows: List[ReleaseLineup] = []
     current_section = CreditSection.BAND
+    # a split names each band in a row of its own, above the members
+    bands: dict = {}
+    ids = set()
+    for a in tree.xpath('//*[@class="band_name"]//a'):
+        bid = ma_id_from_url(a.get("href"))
+        if bid:
+            name = a.text_content().strip().lower()
+            # two bands of one name: the row does not tell which
+            bands[name] = bid if bands.get(name, bid) == bid else None
+            ids.add(bid)
+    only_band = ids.pop() if len(ids) == 1 else None
+    current_band = only_band
 
     for tr in tree.xpath('//*[@id="album_tabs_lineup"]//tr'):
         cls = tr.get("class", "")
         if "lineupHeaders" in cls:
             label = re.sub(r"\s+", " ", tr.text_content() or "").strip().lower()
             current_section = section_map.get(label, current_section)
+            current_band = only_band
             continue
         if "lineupRow" not in cls:
+            name = re.sub(r"\s+", " ", tr.text_content() or "").strip().lower()
+            if name:
+                current_band = bands.get(name)
             continue
         link = first(tr.xpath('./td[1]/a/@href'))
         artist_id = ma_id_from_url(link)
@@ -286,14 +304,15 @@ def get_release_lineup(
         name_cell = re.sub(r"\s+", " ", first(tr.xpath('./td[1]/a/text()')) or "").strip()
         m = re.search(r"\((.+?)\)", first(tr.xpath('./td[1]//text()')) or "")
         credit_note = m.group(1).strip() if m else None
-        key = (artist_id, role, current_section)
+        band_id = None if current_section is CreditSection.STAFF else current_band
+        key = (artist_id, role, current_section, band_id)
         if key in seen:
             continue
         seen.add(key)
         rows.append(
             ReleaseLineup(
                 release_id=release_id,
-                band_id=None,
+                band_id=band_id,
                 artist_id=artist_id,
                 artist_name=name_cell,
                 role=role,
@@ -304,14 +323,27 @@ def get_release_lineup(
     return rows
 
 
+def _release_type(release_id: int, client: Client) -> ReleaseType:
+    resp = client.get(URL_RELEASE.format(release_id=release_id))
+    tree = parse_html(resp.content)
+    require(first(tree.xpath(XPATHS.release_title)), "release title", resp.url)
+    return _coerce_release_type(collect_stats(tree, XPATHS.release_stats_dl).get("Type"))
+
+
 def get_other_versions(
     release_id: int, client: Optional[Client] = None
 ) -> List[Release]:
-    """All other versions/editions/re-issues of this release."""
+    """All other versions/editions/re-issues of this release.
+
+    The list shows no title and no type. The title is read from the address of
+    each version, and the type from the page of *release_id*, which is one more
+    request.
+    """
     c = client or default_client
     resp = c.get(URL_RELEASE_VERSIONS.format(release_id=release_id))
     tree = parse_fragment(resp)
     out: List[Release] = []
+    rtype: Optional[ReleaseType] = None
     for tr in tree.xpath("//tr"):
         link = first(tr.xpath("./td[1]/a/@href"))
         rid = ma_id_from_url(link)
@@ -326,14 +358,14 @@ def get_other_versions(
             fmt = ReleaseFormat(fmt_raw.split(",", 1)[0].strip())
         except ValueError:
             fmt = None
+        if rtype is None:
+            rtype = _release_type(release_id, c)
         out.append(
             Release(
                 ma_id=rid,
-                title=first(tr.xpath("./td[1]/a/text()")) or "",
+                title=unquote(link.rstrip("/").split("/")[-2]).replace("_", " "),
                 url=link,
-                # The versions tab doesn't repeat type — reuse the parent's
-                # type when known; default to FULL_LENGTH so the model validates.
-                type=ReleaseType.FULL_LENGTH,
+                type=rtype,
                 release_date=re.sub(r"\s+", " ", date_raw).strip() or None,
                 label_name=label_name or None,
                 catalog_no=catalog or None,

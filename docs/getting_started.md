@@ -49,6 +49,7 @@ for credit in ma.get_release_lineup(451600):
     if credit.section is CreditSection.STAFF:
         print(credit.artist_name, credit.role)
 
+# The title comes from the address of a version, the type from the release.
 for version in ma.get_other_versions(451600):
     print(version.release_date, version.format, version.catalog_no)
 ```

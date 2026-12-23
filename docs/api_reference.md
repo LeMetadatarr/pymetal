@@ -41,7 +41,7 @@ search_songs(song_title="", *, exact_song_match, band_name, exact_band_match, re
              index, page_size, paginate)
 ```
 
-`country` is a code such as `PT`, or a list of codes. `status`, `release_type` and `release_format` are lists of names or of the site's numbers. A name that pymetal does not know is left out without an error, so check the spelling. The names are in `pymetal.locators`. `excluded_release_types` removes results by their type name after the search.
+`country` is a code such as `PT`, or a list of codes. `status`, `release_type` and `release_format` are lists of names or of the site's numbers. One value needs no list. A name that pymetal does not know is left out with a warning, and a filter of unknown names only does not filter. The names are in `pymetal.locators`. `excluded_release_types` removes results by their type name after the search.
 
 ## Browse
 
@@ -80,7 +80,7 @@ The search results are `BandSearchHit`, `AlbumSearchHit` and `SongSearchHit`. Th
 
 `ma.random_band(genre=None, max_attempts=20, sleep_between=0.3)` asks the site for a random band. `genre` is one of `pymetal.locators.GENRES`; "Death Metal" counts as `death`. Another word raises `ValueError`.
 
-With a genre it asks again until a band matches. After `max_attempts` it returns the last band that it got, which can be of another genre: check `band.genres`. When no attempt gets a band, it raises the last error.
+With a genre it asks again until a band matches. After `max_attempts` it returns the last band that it got, which can be of another genre, and logs a warning: check `band.genres`. When no attempt gets a band, it raises the last error.
 
 ## `Client`
 

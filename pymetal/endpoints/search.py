@@ -7,6 +7,7 @@ MA's numeric codes via tables in `pymetal.locators`.
 """
 from __future__ import annotations
 
+import logging
 from typing import Iterable, Iterator, List, Optional, Sequence, Union
 
 from pymetal.endpoints._common import aa_rows, ma_id_from_url
@@ -26,6 +27,8 @@ from pymetal.models import (
     ReleaseType,
     SongSearchHit,
 )
+
+LOG = logging.getLogger(__name__)
 
 
 # ---------------------------------------------------------------------------
@@ -48,25 +51,30 @@ def _strip_html_comment(s: str) -> str:
     return s[:i].strip() if i >= 0 else s.strip()
 
 
-def _coerce_codes(values: Optional[Iterable[Union[str, int]]], table: dict) -> List[int]:
-    """Map status/release-type/format names to their MA numeric codes."""
+def _coerce_codes(values, table: dict) -> List[int]:
+    """Map status/release-type/format names to their MA numeric codes.
+
+    *values* is one value or a list. An unknown name is left out with a
+    warning, so a filter of unknown names only does not filter.
+    """
     if not values:
         return []
+    if isinstance(values, (str, int)):
+        values = [values]
+    codes = {name.lower(): code for name, code in table.items()}
     out: List[int] = []
     for v in values:
+        if isinstance(v, ReleaseType):
+            v = v.value
         if isinstance(v, int):
             out.append(v)
             continue
         key = v.strip()
-        if key in table:
-            out.append(table[key])
-            continue
-        # Case-insensitive fallback
-        lower = key.lower()
-        for k, code in table.items():
-            if k.lower() == lower:
-                out.append(code)
-                break
+        code = table.get(key, codes.get(key.lower()))
+        if code is None:
+            LOG.warning("unknown filter value %r; known values: %s", v, ", ".join(table))
+        else:
+            out.append(code)
     return out
 
 
@@ -227,10 +235,7 @@ def search_albums(
         params["releaseMonthTo"] = int(month_to)
     countries = [country] if isinstance(country, str) and country else list(country) if country else []
     _add_multi(params, "country", countries)
-    rtypes: List[Union[str, int]] = []
-    for v in release_type or []:
-        rtypes.append(v.value if isinstance(v, ReleaseType) else v)
-    _add_multi(params, "releaseType", _coerce_codes(rtypes, RELEASE_TYPE_CODES))
+    _add_multi(params, "releaseType", _coerce_codes(release_type, RELEASE_TYPE_CODES))
     _add_multi(params, "releaseFormat", _coerce_codes(release_format, RELEASE_FORMAT_CODES))
 
     for row in _paginate(c, URL_SEARCH_ALBUMS, params, page_size, paginate):
@@ -301,10 +306,7 @@ def search_songs(
     _flag(params, "exactReleaseMatch", exact_release_match)
     countries = [country] if isinstance(country, str) and country else list(country) if country else []
     _add_multi(params, "country", countries)
-    rtypes: List[Union[str, int]] = []
-    for v in release_type or []:
-        rtypes.append(v.value if isinstance(v, ReleaseType) else v)
-    _add_multi(params, "releaseType", _coerce_codes(rtypes, RELEASE_TYPE_CODES))
+    _add_multi(params, "releaseType", _coerce_codes(release_type, RELEASE_TYPE_CODES))
 
     for row in _paginate(c, URL_SEARCH_SONGS, params, page_size, paginate):
         # row layout: [band_anchor, release_anchor, release_type, song_title, lyrics_widget]

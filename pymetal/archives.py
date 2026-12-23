@@ -4,6 +4,7 @@ Holds a shared `pymetal.http.Client` so all calls reuse the cache.
 """
 from __future__ import annotations
 
+import logging
 from typing import Iterable, Iterator, List, Optional, Sequence, Tuple, Union
 
 from lxml.etree import ParserError
@@ -26,6 +27,8 @@ from pymetal.models import (
     SongSearchHit,
     TrackAppearance,
 )
+
+LOG = logging.getLogger(__name__)
 
 
 def _normalise_genre(g: str) -> str:
@@ -118,6 +121,9 @@ class MetalArchives:
             if sleep_between:
                 time.sleep(sleep_between)
         if last_band is not None:
+            if target is not None:
+                LOG.warning("no band of genre %r in %d attempts; giving %r, of %s",
+                            genre, max_attempts, last_band.name, last_band.genres)
             return last_band
         if error is not None:
             raise error
@@ -234,6 +240,9 @@ class MetalArchives:
         release_type: Optional[Sequence[Union[str, int, ReleaseType]]] = None,
         client: Optional[Client] = None,
     ) -> Iterator[str]:
+        if client is not None:
+            yield from _lyrics.get_lyrics(song_title, band_name, release_type, client=client)
+            return
         for hit in self.search_songs(
             song_title=song_title,
             band_name=band_name,

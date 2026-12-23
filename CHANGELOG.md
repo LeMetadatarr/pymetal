@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.0.3a1](https://github.com/LeMetadatarr/pymetal/tree/2.0.3a1) (2026-12-23)
+
+[Full Changelog](https://github.com/LeMetadatarr/pymetal/compare/2.0.2a1...2.0.3a1)
+
+**Merged pull requests:**
+
+- fix: require harvestkit 0.4.1a1 [\#29](https://github.com/LeMetadatarr/pymetal/pull/29) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [2.0.2a1](https://github.com/LeMetadatarr/pymetal/tree/2.0.2a1) (2026-12-23)
 
 [Full Changelog](https://github.com/LeMetadatarr/pymetal/compare/2.0.1a1...2.0.2a1)

@@ -297,6 +297,9 @@ anything else — including the compound genre strings MA shows on band
 pages ('Melodic Death Metal', 'Power/Melodic Death Metal') — rather than
 silently returning an unfiltered random band.
 
+It rolls again after an error page or an empty band page. When no attempt gets
+a band, it raises the last error. A bot challenge raises at once.
+
 ---
 
 ## `Client`

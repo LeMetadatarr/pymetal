@@ -106,11 +106,44 @@ def test_random_band_raises_the_last_error(status, error):
         MetalArchives(client=client).random_band(max_attempts=3, sleep_between=0)
 
 
-@pytest.mark.xfail(strict=True, reason="https://github.com/LeMetadatarr/pymetal/issues/20")
-def test_the_harvester_raises_on_an_error_reply():
+@pytest.mark.parametrize("reply", [
+    {"error": "x"},
+    {"error": "x", "iTotalRecords": 0, "aaData": []},
+    {"iTotalRecords": 5},
+    {"aaData": []},
+    {"iTotalRecords": 5, "aaData": []},
+])
+def test_the_harvester_raises_on_an_error_reply(reply):
     from pymetal.harvest.bands import MetalArchivesSource
 
     source = MetalArchivesSource()
-    source.get_json = lambda url, params=None: {"error": "x"}
-    with pytest.raises(Exception):
+    source.get_json = lambda url, params=None: reply
+    with pytest.raises(UnexpectedPageError):
         source.fetch(0)
+
+
+def test_the_harvester_ends_on_an_empty_list():
+    from pymetal.harvest.bands import MetalArchivesSource
+
+    source = MetalArchivesSource()
+    source.get_json = lambda url, params=None: {"error": "", "iTotalRecords": 0, "aaData": []}
+    assert source.fetch(0) == ([], None)
+
+
+def test_random_band_rolls_again_after_an_empty_band_page():
+    client = _random_client((200, ""), (200, ""), (200, ""), BAND)
+    assert MetalArchives(client=client).random_band(sleep_between=0).name == "Carcass"
+
+
+def test_random_band_raises_a_bot_challenge_at_once():
+    client = _random_client((200, ""), BAND)
+    asked = []
+
+    def get(url, **kwargs):
+        asked.append(url)
+        raise RuntimeError("bot challenge served")
+
+    client.session.get = get
+    with pytest.raises(RuntimeError, match="bot challenge"):
+        MetalArchives(client=client).random_band(sleep_between=0)
+    assert len(asked) == 1

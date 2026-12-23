@@ -120,6 +120,9 @@ pip install pymetal[harvest]
 pymetal-harvest                 # or: python -m harvestkit metal_archives
 ```
 
+A reply with an error or without the result table raises `UnexpectedPageError`,
+and the next run continues from the checkpoint.
+
 This walks the public browse-bands endpoint end to end and writes a JSONL band
 dataset (`ma_id`, `name`, `url`, `country`, `genre`, `status`) with resume-on-restart
 checkpointing. It is not part of the base install.

@@ -6,6 +6,8 @@ from __future__ import annotations
 
 from typing import Iterable, Iterator, List, Optional, Sequence, Tuple, Union
 
+from lxml.etree import ParserError
+
 from pymetal.endpoints import bands as _bands
 from pymetal.endpoints import lyrics as _lyrics
 from pymetal.endpoints import releases as _releases
@@ -76,8 +78,9 @@ class MetalArchives:
         (e.g. "Melodic Death Metal", "Power/Melodic Death Metal") are *not*
         valid inputs here; pass the coarse bucket instead ("death", "power").
 
-        Re-rolls also trigger on an error page (typical when MA
-        rate-limits); the last error is raised if no attempt gets a band.
+        Re-rolls also trigger on an error page or an empty page (typical when
+        MA rate-limits); the last error is raised if no attempt gets a band.
+        A bot challenge raises at once.
         Sleeps `sleep_between` seconds between attempts so we don't
         hammer MA.
         """
@@ -100,7 +103,7 @@ class MetalArchives:
                 resp = self.client.get(URL_BAND_RANDOM, use_cache=False)
                 bid = ma_id_from_url(resp.url)
                 band = None if bid is None else _bands.get_band(bid, client=self.client)
-            except (OSError, UnexpectedPageError) as exc:  # an error page
+            except (OSError, UnexpectedPageError, ParserError) as exc:  # no band
                 error, band = exc, None
             if band is None:
                 if sleep_between:

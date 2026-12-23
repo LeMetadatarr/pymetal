@@ -68,6 +68,32 @@ def test_tracks_and_credits_of_one_band_hold_its_id(fake_client):
     assert {r.band_id for r in rows if r.section is CreditSection.STAFF} == {None}
 
 
+def _split(fake_client, old, new):
+    """The saved split page, with other text."""
+    client = fake_client({"albums/_/_/1": "release_split.html"})
+    real = client.get
+
+    def get(path, **kwargs):
+        resp = real(path, **kwargs)
+        assert old.encode() in resp.content
+        resp.content = resp.content.replace(old.encode(), new.encode())
+        return resp
+
+    client.get = get
+    rows = get_release_lineup(1, client=client)
+    return {r.artist_name: r.band_id for r in rows if r.section is CreditSection.BAND}
+
+
+def test_two_bands_of_one_name_give_no_id(fake_client):
+    of = _split(fake_client, "S.O.B<", "Napalm Death<")
+    assert of["Shane Embury"] is None and of["Yasue"] is None
+
+
+def test_a_group_with_an_unknown_name_has_no_band(fake_client):
+    of = _split(fake_client, "<strong>S.O.B</strong>", "<strong>S.O.B (Japan)</strong>")
+    assert of["Shane Embury"] == 219 and of["Yasue"] is None
+
+
 def test_credits_of_a_split_hold_the_band_of_their_group(fake_client):
     client = fake_client({"albums/_/_/1": "release_split.html"})
     rows = get_release_lineup(1, client=client)
@@ -83,6 +109,7 @@ def test_credits_of_a_split_hold_the_band_of_their_group(fake_client):
     ("Guitars (1984-1993), Vocals (1984-1986)", ("1984", "1993")),
     ("Drums, Vocals (additional) (1984-1985)", ("1984", "1985")),
     ("Bass (1985)", ("1985", "1985")),
+    ("Bass (1999-2001 live)", ("1999", "2001")),
     ("Drums (?-1995)", (None, "1995")),
     ("Drums (1995-?)", ("1995", None)),
     ("Drums", (None, None)),

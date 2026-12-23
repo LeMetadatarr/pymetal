@@ -84,6 +84,20 @@ def _split(fake_client, old, new):
     return {r.artist_name: r.band_id for r in rows if r.section is CreditSection.BAND}
 
 
+def test_a_track_of_two_bands_of_one_name_has_no_id(fake_client):
+    client = fake_client({"albums/_/_/1": "release_split.html"})
+    real = client.get
+
+    def get(path, **kwargs):
+        resp = real(path, **kwargs)
+        resp.content = resp.content.replace(b"S.O.B", b"Napalm Death")
+        return resp
+
+    client.get = get
+    _, _, appearances = get_release(1, client=client)
+    assert appearances and {a.band_id for a in appearances} == {None}
+
+
 def test_two_bands_of_one_name_give_no_id(fake_client):
     of = _split(fake_client, "S.O.B<", "Napalm Death<")
     assert of["Shane Embury"] is None and of["Yasue"] is None
@@ -110,6 +124,8 @@ def test_credits_of_a_split_hold_the_band_of_their_group(fake_client):
     ("Drums, Vocals (additional) (1984-1985)", ("1984", "1985")),
     ("Bass (1985)", ("1985", "1985")),
     ("Bass (1999-2001 live)", ("1999", "2001")),
+    ("Bass (1995?)", (None, None)),
+    ("Bass (1995?-1997)", (None, "1997")),
     ("Bass (1999-2001, live?)", ("1999", "2001")),
     ("Bass (1995-1997, as in 1349)", ("1995", "1997")),
     ("Bass (1991-1993 / 1999; 2003 live)", ("1991", "2003")),

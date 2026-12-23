@@ -45,7 +45,7 @@ search_songs(song_title="", *, exact_song_match, band_name, exact_band_match, re
 
 ## Browse
 
-All of these read all pages unless `paginate=False`. The page size is 500.
+The calls that give rows read all pages unless `paginate=False`. The page size is 500.
 
 | Call | Result |
 | :--- | :--- |
@@ -74,7 +74,7 @@ All of these read all pages unless `paginate=False`. The page size is 500.
 | `Label` | `ma_id`, `name`, `url`, `country`, `status`, `address`, `phone`, `email`, `website`, `styles`, `founding_date`, `sub_labels`, `parent_label_id`, `parent_label_name`, `online_shopping`, `logo_url`, `audit` |
 | `Audit` | `added_by`, `modified_by`, `added_on`, `last_modified_on` |
 
-The search results are `BandSearchHit`, `AlbumSearchHit` and `SongSearchHit`. The enums are `BandStatus`, `LineupStatus`, `CreditSection`, `ReleaseType` and `ReleaseFormat`, with the words of the site as values.
+The search results are `BandSearchHit`, `AlbumSearchHit` and `SongSearchHit`. The enums are `BandStatus` (`Active`, `Split-up`, `On hold`, `Unknown`, `Changed name`, `Disputed`), `ReleaseType` and `ReleaseFormat` with the words of the site, `LineupStatus` (`current`, `past`, `last_known`, `live`, `guest_session`) and `CreditSection` (`band`, `guest`, `staff`). To find the current members, read `status`, not an empty `date_to`.
 
 ## `random_band`
 

@@ -7,7 +7,7 @@ verify: python ../.github/scripts/check_examples.py
 see: api_reference.md
 -->
 
-`MetalArchives` has a method for each call and holds one `Client`. The same calls are functions of `pymetal.endpoints`. Each call that sends a request takes `client=`.
+`MetalArchives` has a method for each call and holds one `Client`. The same calls are functions of `pymetal.endpoints`. Each of these functions that sends a request takes `client=`.
 
 ```py
 from pymetal import MetalArchives, ReleaseType, CreditSection

@@ -11,7 +11,7 @@ see: api_reference.md
 
 | Field | Limit |
 | :--- | :--- |
-| `TrackAppearance.band_id` | The band of a release with one band. On a `Split`, the band that the "BAND - Song" title names. Else 0: use `release.band_ids` |
+| `TrackAppearance.band_id` | The band of a release with one band. On a `Split`, the band that the "BAND - Song" title names, or `None` when two bands of the split have that name. Else 0: use `release.band_ids` |
 | `TrackAppearance.song_id` | The number of the track on the page. When that is not a number, `release_id * 1000 + track_no` |
 | `disc_no`, `is_bonus` | Always 1 and `False` |
 | `ReleaseLineup.band_id` | The band of a release with one band, or of the group on a split. `None` for staff, and when the page does not tell which band |
@@ -19,7 +19,7 @@ see: api_reference.md
 
 ## Lineup dates
 
-`get_lineup()` gives one row for each table row of the band page. `date_from` and `date_to` are the first start and the last end of all periods in the role: for `Bass (1986-1996, 2007-present)` they are 1986 and `None`. `None` is `present` or unknown (`?`), and also a role without a period. A single year is its own end. Only the periods at the start of a bracket count: in `(1995-1997, as in 1349)`, 1349 is not a year.
+`get_lineup()` gives one row for each table row of the band page. `date_from` and `date_to` are the first start and the last end of all periods in the role: for `Bass (1986-1996, 2007-present)` they are 1986 and `None`. `None` is `present` or unknown (`?`), and also a role without a period. A single year is its own end. Only the periods at the start of a bracket count: in `(1995-1997, as in 1349)`, 1349 is not a year. A year with a question mark, such as `1995?`, is unknown.
 
 ## Cache
 

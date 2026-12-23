@@ -283,7 +283,7 @@ class TrackAppearance(BaseModel):
 
     release_id: int
     song_id: int
-    band_id: int
+    band_id: Optional[int]
     track_no: int
     disc_no: int = 1
     title_override: Optional[str] = None

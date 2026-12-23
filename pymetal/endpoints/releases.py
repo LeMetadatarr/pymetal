@@ -159,7 +159,9 @@ def get_release(
             href = a.get("href")
             bid = ma_id_from_url(href)
             if bid:
-                split_bands[a.text_content().strip().lower()] = bid
+                name = a.text_content().strip().lower()
+                # two bands of one name: the title does not tell which
+                split_bands[name] = bid if split_bands.get(name, bid) == bid else None
 
     only_band = band_ids[0] if len(band_ids) == 1 else 0
     songs: List[Song] = []
@@ -181,7 +183,7 @@ def get_release(
         except ValueError:
             continue
 
-        band_id_for_track: Optional[int] = None
+        band_id_for_track: Optional[int] = only_band
         clean_title = re.sub(r"\s+", " ", title_text_raw).strip()
         title_override: Optional[str] = None
         if is_split:
@@ -189,7 +191,7 @@ def get_release(
             if band_name:
                 clean_title = stripped
                 title_override = stripped
-                band_id_for_track = split_bands.get(band_name.lower())
+                band_id_for_track = split_bands.get(band_name.lower(), only_band)
 
         lyrics_id_str: Optional[str] = song_anchor_name or None
         song_ma_id: Optional[int] = (
@@ -210,7 +212,7 @@ def get_release(
             TrackAppearance(
                 release_id=release_id,
                 song_id=song_id_for_join,
-                band_id=band_id_for_track or only_band,
+                band_id=band_id_for_track,
                 track_no=track_no,
                 length=length,
                 title_override=title_override,

@@ -80,7 +80,7 @@ for v in versions[:3]:
 
 # -- Split release: per-track band attribution -------------------------------
 split, _, split_apps = m.get_release(485040)  # Napalm Death / S.O.B.
-print(f"\nsplit '{split.title}' attributes tracks to band ids: {sorted(set(a.band_id for a in split_apps))}")
+print(f"\nsplit '{split.title}' attributes tracks to band ids: {set(a.band_id for a in split_apps)}")
 
 # -- Artist detail ------------------------------------------------------------
 steer = m.get_artist(490)

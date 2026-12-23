@@ -189,7 +189,8 @@ def get_links(
     return out
 
 
-_PERIOD = r"(?:\d{4}|\?)(?:\s*[-–]\s*(?:\d{4}|present|\?))?"
+_YEAR = r"(?:\d{4}\s*\??|\?)"  # "1995?" is one year, not known
+_PERIOD = rf"{_YEAR}(?:\s*[-–]\s*(?:{_YEAR}|present))?"
 
 
 def _parse_role_dates(role: str) -> Tuple[Optional[str], Optional[str]]:
@@ -201,11 +202,11 @@ def _parse_role_dates(role: str) -> Tuple[Optional[str], Optional[str]]:
     # words can follow the periods of a bracket: they hold no date
     for group in re.findall(rf"\(\s*({_PERIOD}(?:\s*[,;/&]\s*{_PERIOD})*)", role):
         for period in re.findall(_PERIOD, group):
-            start, *end = re.split(r"\s*[-–]\s*", period)
+            start, *end = [y.strip() for y in re.split(r"[-–]", period)]
             starts.append(start)
             ends.append(end[0] if end else start)
     if not starts:
         return None, None
-    date_from = None if "?" in starts else min(starts)
-    date_to = None if "present" in ends or "?" in ends else max(ends)
+    date_from = None if any("?" in y for y in starts) else min(starts)
+    date_to = None if "present" in ends or any("?" in y for y in ends) else max(ends)
     return date_from, date_to

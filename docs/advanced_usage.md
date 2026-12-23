@@ -19,7 +19,7 @@ see: api_reference.md
 
 ## Lineup dates
 
-`get_lineup()` gives one row for each table row of the band page. `date_from` and `date_to` are the first start and the last end of all periods in the role: for `Bass (1986-1996, 2007-present)` they are 1986 and `None`. `None` is `present` or unknown (`?`), and also a role without a period. A single year is its own end.
+`get_lineup()` gives one row for each table row of the band page. `date_from` and `date_to` are the first start and the last end of all periods in the role: for `Bass (1986-1996, 2007-present)` they are 1986 and `None`. `None` is `present` or unknown (`?`), and also a role without a period. A single year is its own end. Only the periods at the start of a bracket count: in `(1995-1997, as in 1349)`, 1349 is not a year.
 
 ## Cache
 

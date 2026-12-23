@@ -198,7 +198,8 @@ def _parse_role_dates(role: str) -> Tuple[Optional[str], Optional[str]]:
     """
     starts: List[str] = []
     ends: List[str] = []
-    for group in re.findall(rf"\((\s*{_PERIOD}[^()]*)\)", role):
+    # words can follow the periods of a bracket: they hold no date
+    for group in re.findall(rf"\(\s*({_PERIOD}(?:\s*[,;/&]\s*{_PERIOD})*)", role):
         for period in re.findall(_PERIOD, group):
             start, *end = re.split(r"\s*[-–]\s*", period)
             starts.append(start)

@@ -135,15 +135,15 @@ def test_random_band_rolls_again_after_an_empty_band_page():
     assert MetalArchives(client=client).random_band(sleep_between=0).name == "Carcass"
 
 
-def test_random_band_rolls_again_after_a_bot_challenge():
+def test_random_band_raises_a_bot_challenge_at_once():
     client = _random_client((200, ""), BAND)
-    answer = client.session.get
-    challenges = [RuntimeError("bot challenge served")]
+    asked = []
 
     def get(url, **kwargs):
-        if challenges:
-            raise challenges.pop()
-        return answer(url, **kwargs)
+        asked.append(url)
+        raise RuntimeError("bot challenge served")
 
     client.session.get = get
-    assert MetalArchives(client=client).random_band(sleep_between=0).name == "Carcass"
+    with pytest.raises(RuntimeError, match="bot challenge"):
+        MetalArchives(client=client).random_band(sleep_between=0)
+    assert len(asked) == 1

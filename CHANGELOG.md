@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.0.2a1](https://github.com/LeMetadatarr/pymetal/tree/2.0.2a1) (2026-12-23)
+
+[Full Changelog](https://github.com/LeMetadatarr/pymetal/compare/2.0.1a1...2.0.2a1)
+
+**Merged pull requests:**
+
+- fix: read only the periods at the start of a role bracket [\#28](https://github.com/LeMetadatarr/pymetal/pull/28) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [2.0.1a1](https://github.com/LeMetadatarr/pymetal/tree/2.0.1a1) (2026-12-23)
 
 [Full Changelog](https://github.com/LeMetadatarr/pymetal/compare/2.0.0a2...2.0.1a1)

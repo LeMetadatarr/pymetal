@@ -6,12 +6,37 @@ from typing import List, Optional
 
 from lxml import html as lxml_html
 
+from pymetal.http import UnexpectedPageError
 from pymetal.locators import RE_TRAILING_ID
 from pymetal.models import Audit
 
 
 def parse_html(content: bytes):
     return lxml_html.fromstring(content)
+
+
+def require(found, what: str, url: str):
+    """*found*, or raise when the page does not have *what*."""
+    if not found:
+        raise UnexpectedPageError(f"no {what} in the page at {url!r}")
+    return found
+
+
+def parse_fragment(resp):
+    """Parse a reply that is a part of a page, such as a tab or lyrics.
+
+    A whole document here is a block or error page.
+    """
+    if resp.text.lstrip().lower().startswith(("<!doctype", "<html")):
+        raise UnexpectedPageError(f"got a whole page from {resp.url!r}")
+    return parse_html(resp.content)
+
+
+def aa_rows(data: dict, url: str) -> list:
+    """The rows of a DataTables reply."""
+    if data.get("error") or "aaData" not in data:
+        raise UnexpectedPageError(f"no result table from {url!r}: {str(data)[:120]}")
+    return data["aaData"]
 
 
 def dl_pairs(dl_element) -> dict:

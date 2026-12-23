@@ -9,8 +9,10 @@ from pymetal.endpoints._common import (
     extract_audit,
     first,
     ma_id_from_url,
+    parse_fragment,
     parse_html,
     parse_int,
+    require,
 )
 from pymetal.http import Client, default_client
 from pymetal.locators import (
@@ -93,7 +95,7 @@ def get_release(
     resp = c.get(URL_RELEASE.format(release_id=release_id))
     tree = parse_html(resp.content)
 
-    title = first(tree.xpath(XPATHS.release_title)) or ""
+    title = require(first(tree.xpath(XPATHS.release_title)), "release title", resp.url)
     stats = collect_stats(tree, XPATHS.release_stats_dl)
     type_raw = stats.get("Type")
     rtype = _coerce_release_type(type_raw)
@@ -255,6 +257,7 @@ def get_release_lineup(
     c = client or default_client
     resp = c.get(URL_RELEASE.format(release_id=release_id))
     tree = parse_html(resp.content)
+    require(first(tree.xpath(XPATHS.release_title)), "release title", resp.url)
 
     section_map = {
         "band members": CreditSection.BAND,
@@ -307,7 +310,7 @@ def get_other_versions(
     """All other versions/editions/re-issues of this release."""
     c = client or default_client
     resp = c.get(URL_RELEASE_VERSIONS.format(release_id=release_id))
-    tree = parse_html(resp.content)
+    tree = parse_fragment(resp)
     out: List[Release] = []
     for tr in tree.xpath("//tr"):
         link = first(tr.xpath("./td[1]/a/@href"))
@@ -348,7 +351,7 @@ def get_discography(
     """All releases for a band — index rows only."""
     c = client or default_client
     resp = c.get(URL_BAND_TAB_DISCOGRAPHY.format(band_id=band_id))
-    tree = parse_html(resp.content)
+    tree = parse_fragment(resp)
 
     out: List[Release] = []
     for tr in tree.xpath(XPATHS.disco_rows):

@@ -10,6 +10,7 @@ from pymetal.endpoints._common import (
     first,
     ma_id_from_url,
     parse_html,
+    require,
 )
 from pymetal.http import Client, default_client
 from pymetal.locators import URL_LABEL
@@ -22,6 +23,7 @@ def get_label(label_id: int, client: Optional[Client] = None) -> Label:
     resp = c.get(URL_LABEL.format(label_id=label_id))
     tree = parse_html(resp.content)
 
+    require(tree.xpath('//*[@id="label_info"]'), "label info", resp.url)
     name = first(tree.xpath("//h1//text()")) or ""
     stats = collect_stats(tree, '//*[@id="label_info"]//dl')
 

@@ -20,7 +20,7 @@ Most scrapers model `Track = (id, title, band, album)`. That model collapses thr
 pip install -e .
 ```
 
-Requires Python 3.10+. Pulls in `curl_cffi`, `lxml`, `pydantic>=2`, and `random-user-agent`.
+Requires Python 3.11+. Pulls in `curl_cffi`, `lxml`, `pydantic>=2`, and `random-user-agent`.
 
 ## Quick start
 
@@ -96,6 +96,10 @@ More examples are in [`examples/`](examples/):
 | `list_genre_slugs()` | `list[str]`, the 23 genre browse slugs. |
 
 All functions return Pydantic v2 models. `.model_dump_json()` round-trips on every type.
+
+## Errors
+
+An HTTP error status raises the error of the HTTP client. A reply with a good status that does not hold the asked data, such as a block page, raises `pymetal.UnexpectedPageError`.
 
 ## Documentation
 

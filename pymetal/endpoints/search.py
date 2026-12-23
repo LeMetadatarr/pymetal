@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Iterable, Iterator, List, Optional, Sequence, Union
 
-from pymetal.endpoints._common import ma_id_from_url
+from pymetal.endpoints._common import aa_rows, ma_id_from_url
 from pymetal.http import Client, default_client
 from pymetal.locators import (
     BAND_STATUS_CODES,
@@ -94,7 +94,7 @@ def _paginate(
         params["iDisplayStart"] = index
         params["iDisplayLength"] = page_size
         data = client.get_json(url, params=params)
-        rows = data.get("aaData") or []
+        rows = aa_rows(data, url)
         for row in rows:
             yield row
         if not paginate or not rows:

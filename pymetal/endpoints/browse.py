@@ -12,7 +12,7 @@ from __future__ import annotations
 import re
 from typing import Iterator, Optional
 
-from pymetal.endpoints._common import ma_id_from_url
+from pymetal.endpoints._common import aa_rows, ma_id_from_url, require
 from pymetal.endpoints.releases import _coerce_release_type
 from pymetal.http import Client, default_client
 from pymetal.locators import (
@@ -79,7 +79,7 @@ def _walk(
             url,
             params={"sEcho": 1, "iDisplayStart": index, "iDisplayLength": page_size},
         )
-        rows = data.get("aaData") or []
+        rows = aa_rows(data, url)
         for row in rows:
             yield row
         if not paginate or not rows:
@@ -318,7 +318,7 @@ def list_countries(client: Optional[Client] = None) -> dict[str, str]:
         name = (a.text_content() or "").strip()
         if code and name and code not in out:
             out[code] = name
-    return out
+    return require(out, "country list", resp.url)
 
 
 def list_genre_slugs() -> list[str]:
@@ -435,7 +435,7 @@ def get_band_reviews(
                 "sSortDir_0": "desc",
             },
         )
-        rows = data.get("aaData") or []
+        rows = aa_rows(data, URL_BAND_REVIEWS.format(band_id=band_id))
         for row in rows:
             # cols: [release_anchor (href has review_id), score%, user_anchor, date]
             release_anchor = row[0] if len(row) > 0 else ""

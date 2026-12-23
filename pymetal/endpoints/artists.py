@@ -9,6 +9,7 @@ from pymetal.endpoints._common import (
     extract_audit,
     first,
     parse_html,
+    require,
 )
 from pymetal.http import Client, default_client
 from pymetal.locators import URL_ARTIST
@@ -25,6 +26,7 @@ def get_artist(artist_id: int, client: Optional[Client] = None) -> Artist:
     resp = c.get(URL_ARTIST.format(artist_id=artist_id))
     tree = parse_html(resp.content)
 
+    require(tree.xpath('//*[@id="member_info"]'), "member info", resp.url)
     alias = first(tree.xpath("//h1/text()")) or ""
     stats = collect_stats(tree, '//*[@id="member_info"]//dl')
     photo = first(

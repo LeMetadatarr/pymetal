@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.0.0a1](https://github.com/LeMetadatarr/pymetal/tree/2.0.0a1) (2026-12-23)
+
+[Full Changelog](https://github.com/LeMetadatarr/pymetal/compare/1.2.1a1...2.0.0a1)
+
+**Breaking changes:**
+
+- fix!: raise on an error reply in the harvester and roll again on empty pages [\#22](https://github.com/LeMetadatarr/pymetal/pull/22) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.2.1a1](https://github.com/LeMetadatarr/pymetal/tree/1.2.1a1) (2026-12-23)
 
 [Full Changelog](https://github.com/LeMetadatarr/pymetal/compare/1.2.0a2...1.2.1a1)

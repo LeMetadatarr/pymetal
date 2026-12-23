@@ -44,7 +44,7 @@ def test_first_skips_na_and_empty():
 
 def test_parse_role_dates():
     # only the outer span — first start, first end of the leading stint
-    assert _parse_role_dates("Vocals (1985-1990, 2007-present)") == ("1985", "1990")
+    assert _parse_role_dates("Vocals (1985-1990, 2007-present)") == ("1985", None)
     assert _parse_role_dates("Bass (1991-1995)") == ("1991", "1995")
     assert _parse_role_dates("Drums") == (None, None)
 

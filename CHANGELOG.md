@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.0.1a1](https://github.com/LeMetadatarr/pymetal/tree/2.0.1a1) (2026-12-23)
+
+[Full Changelog](https://github.com/LeMetadatarr/pymetal/compare/2.0.0a2...2.0.1a1)
+
+**Merged pull requests:**
+
+- fix: filters, band ids, role dates and other versions [\#25](https://github.com/LeMetadatarr/pymetal/pull/25) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [2.0.0a2](https://github.com/LeMetadatarr/pymetal/tree/2.0.0a2) (2026-12-23)
 
 [Full Changelog](https://github.com/LeMetadatarr/pymetal/compare/2.0.0a1...2.0.0a2)

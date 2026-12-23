@@ -14,6 +14,8 @@ def get_lyrics_by_song_id(song_id: Union[int, str], client: Optional[Client] = N
     """Return cleaned lyrics text or None if MA reports them unavailable."""
     c = client or default_client
     resp = c.get(URL_LYRICS + str(song_id))
+    if not resp.text.strip():
+        return None
     parse_fragment(resp)  # an error page is not lyrics
     text = RE_TAGS.sub("", resp.text.strip())
     if not text or text == LYRICS_NOT_AVAILABLE:

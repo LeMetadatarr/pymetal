@@ -1,8 +1,11 @@
 """A failed or unrecognised reply raises, and is never returned as data."""
+import itertools
+from pathlib import Path
+
 import pytest
 import requests
 
-from pymetal import UnexpectedPageError
+from pymetal import MetalArchives, UnexpectedPageError
 from pymetal.endpoints import artists, bands, browse, labels, lyrics, releases, search
 from pymetal.http import Client
 
@@ -63,3 +66,51 @@ def test_a_page_without_the_data_raises(call):
 def test_a_json_error_raises(name, reply):
     with pytest.raises(UnexpectedPageError):
         CALLS[name](_client(200, reply))
+
+
+@pytest.mark.parametrize("text", ["", " \n"])
+def test_an_empty_lyrics_reply_is_no_lyrics(text):
+    assert lyrics.get_lyrics_by_song_id(1, _client(200, text)) is None
+
+
+def _random_client(*replies):
+    """A client whose site gives *replies*, then the last one for ever."""
+    queue = list(replies)
+    ids = itertools.count(14)
+
+    def get(self, url, **kwargs):
+        status, text = queue.pop(0) if len(queue) > 1 else queue[0]
+        reply = _Reply(status, text)
+        # each roll is another band, so no reply comes from the cache
+        reply.url = f"https://www.metal-archives.com/bands/X/{next(ids)}" if url.endswith("random") else url
+        return reply
+
+    client = Client(cache_ttl=0)
+    client.session = type("S", (), {"get": get})()
+    return client
+
+
+BAND = (200, (Path(__file__).parent / "fixtures" / "html" / "band_carcass.html").read_text())
+
+
+@pytest.mark.parametrize("status", [200, 429, 503])
+def test_random_band_rolls_again_after_an_error_page(status):
+    client = _random_client((200, ""), (status, ERROR_PAGE), BAND)
+    assert MetalArchives(client=client).random_band(sleep_between=0).name == "Carcass"
+
+
+@pytest.mark.parametrize("status,error", [(200, UnexpectedPageError), (503, requests.HTTPError)])
+def test_random_band_raises_the_last_error(status, error):
+    client = _random_client((200, ""), (status, ERROR_PAGE))
+    with pytest.raises(error):
+        MetalArchives(client=client).random_band(max_attempts=3, sleep_between=0)
+
+
+@pytest.mark.xfail(strict=True, reason="https://github.com/LeMetadatarr/pymetal/issues/20")
+def test_the_harvester_raises_on_an_error_reply():
+    from pymetal.harvest.bands import MetalArchivesSource
+
+    source = MetalArchivesSource()
+    source.get_json = lambda url, params=None: {"error": "x"}
+    with pytest.raises(Exception):
+        source.fetch(0)

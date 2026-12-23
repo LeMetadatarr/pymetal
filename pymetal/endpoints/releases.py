@@ -271,9 +271,16 @@ def get_release_lineup(
     rows: List[ReleaseLineup] = []
     current_section = CreditSection.BAND
     # a split names each band in a row of its own, above the members
-    bands = {a.text_content().strip().lower(): ma_id_from_url(a.get("href"))
-             for a in tree.xpath('//*[@class="band_name"]//a')}
-    only_band = next(iter(bands.values())) if len(bands) == 1 else None
+    bands: dict = {}
+    ids = set()
+    for a in tree.xpath('//*[@class="band_name"]//a'):
+        bid = ma_id_from_url(a.get("href"))
+        if bid:
+            name = a.text_content().strip().lower()
+            # two bands of one name: the row does not tell which
+            bands[name] = bid if bands.get(name, bid) == bid else None
+            ids.add(bid)
+    only_band = ids.pop() if len(ids) == 1 else None
     current_band = only_band
 
     for tr in tree.xpath('//*[@id="album_tabs_lineup"]//tr'):
@@ -285,7 +292,8 @@ def get_release_lineup(
             continue
         if "lineupRow" not in cls:
             name = re.sub(r"\s+", " ", tr.text_content() or "").strip().lower()
-            current_band = bands.get(name, current_band)
+            if name:
+                current_band = bands.get(name)
             continue
         link = first(tr.xpath('./td[1]/a/@href'))
         artist_id = ma_id_from_url(link)

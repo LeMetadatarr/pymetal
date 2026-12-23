@@ -1,0 +1,13 @@
+name: docs
+
+on:
+  pull_request:
+  push:
+    branches: [dev]
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    uses: LeMetadatarr/.github/.github/workflows/docs-examples.yml@dev

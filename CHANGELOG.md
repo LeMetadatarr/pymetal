@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.1a1](https://github.com/LeMetadatarr/pymetal/tree/1.2.1a1) (2026-12-23)
+
+[Full Changelog](https://github.com/LeMetadatarr/pymetal/compare/1.2.0a2...1.2.1a1)
+
+**Merged pull requests:**
+
+- fix: raise on an HTTP error and on a page without the asked data [\#19](https://github.com/LeMetadatarr/pymetal/pull/19) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.2.0a2](https://github.com/LeMetadatarr/pymetal/tree/1.2.0a2) (2026-12-22)
 
 [Full Changelog](https://github.com/LeMetadatarr/pymetal/compare/1.2.0a1...1.2.0a2)
